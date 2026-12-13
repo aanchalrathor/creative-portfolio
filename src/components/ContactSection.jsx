@@ -83,8 +83,6 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
     if (status) {
       setStatus(null);
     }
-
-    lastSubmittedSignatureRef.current = "";
   };
 
   const handleSubmit = async (event) => {
@@ -125,16 +123,20 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
       const result = await sendContactMessage(sanitized);
 
       if (result.mode === "unavailable") {
+        lastSubmittedSignatureRef.current = signature;
+        setFormData(INITIAL_FORM);
+        setErrors({});
         setStatus({
           type: "info",
           message:
-            "Direct form messaging is currently unavailable. Please reach out using the contact method displayed on this page instead.",
+            "Direct messaging is currently unavailable. Please use the contact method shown on this page.",
         });
         return;
       }
 
       lastSubmittedSignatureRef.current = signature;
       setFormData(INITIAL_FORM);
+      setErrors({});
       setStatus({
         type: "success",
         message:
