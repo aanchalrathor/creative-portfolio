@@ -854,19 +854,6 @@ textarea:focus-visible {
   gap: 8px;
 }
 
-.fallback-mailto-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--accent);
-  font-weight: 600;
-  font-size: 13px;
-}
-
-.fallback-mailto-link:hover {
-  color: var(--accent-light);
-}
-
 /* MODAL */
 .modal-backdrop {
   position: fixed;

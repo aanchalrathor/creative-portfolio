@@ -1,5 +1,4 @@
 import emailjs from "@emailjs/browser";
-import { SITE_CONFIG } from "../data/portfolioData";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PLACEHOLDER_VALUES = new Set([
@@ -81,23 +80,12 @@ export function validateContactForm(fields) {
   };
 }
 
-export function buildMailtoUrl({ name, email, subject, message }) {
-  const recipient = SITE_CONFIG.contactEmail || "";
-  const encodedSubject = encodeURIComponent(subject || "Creative Portfolio Inquiry");
-  const encodedBody = encodeURIComponent(
-    `Name: ${name}\nEmail: ${email}\nSubject: ${subject}\n\nMessage:\n${message}`
-  );
-
-  return `mailto:${recipient}?subject=${encodedSubject}&body=${encodedBody}`;
-}
-
 export async function sendContactMessage(sanitizedFields) {
   const config = getEmailJsConfig();
 
   if (!config.isConfigured) {
     return {
-      mode: "mailto",
-      mailtoUrl: buildMailtoUrl(sanitizedFields),
+      mode: "unavailable",
     };
   }
 
@@ -117,4 +105,3 @@ export async function sendContactMessage(sanitizedFields) {
     mode: "emailjs",
   };
 }
-

@@ -6,10 +6,10 @@ A responsive, modern Creative Portfolio web application built with **React**, **
 
 - **Clean Dark Visual Identity**: Built around a `#11111b` / `#a78bfa` palette with `Space Grotesk` and `DM Sans` typography, subtle orbit animations, and smooth section reveal transitions.
 - **Interactive Project Showcase**: Featured project cards with visual previews, automatic image-fallback handling, and an interactive case-study modal that connects directly to the contact form.
-- **Functional Contact Form (EmailJS + Mailto Fallback)**:
+- **Functional Contact Form (EmailJS)**:
   - Name, email, subject, and message fields with client-side validation.
   - Loading states, clear success/error feedback, and duplicate-submission protection.
-  - Automatic `mailto:` fallback when EmailJS environment variables are not configured.
+  - Graceful unconfigured state that informs visitors to use the displayed contact method without faking email delivery.
 - **Responsive Design**: Tailored layouts across desktop, tablet, and mobile viewports with an accessible mobile navigation drawer.
 - **Production-Ready**: Configured with `vercel.json` for zero-config Vercel SPA deployment.
 

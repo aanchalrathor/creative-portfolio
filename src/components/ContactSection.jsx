@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { SITE_CONFIG } from "../data/portfolioData";
 import {
-  buildMailtoUrl,
   getEmailJsConfig,
   sendContactMessage,
   validateContactForm,
@@ -36,7 +35,6 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState(null);
-  const [fallbackMailto, setFallbackMailto] = useState("");
 
   const submittingRef = useRef(false);
   const lastSubmittedSignatureRef = useRef("");
@@ -126,20 +124,16 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
     try {
       const result = await sendContactMessage(sanitized);
 
-      if (result.mode === "mailto") {
-        setFallbackMailto(result.mailtoUrl);
-        lastSubmittedSignatureRef.current = signature;
+      if (result.mode === "unavailable") {
         setStatus({
           type: "info",
           message:
-            "Email service is not configured yet, so your default email app has been prepared with this message.",
+            "Direct form messaging is currently unavailable. Please reach out using the contact method displayed on this page instead.",
         });
-        window.location.href = result.mailtoUrl;
         return;
       }
 
       lastSubmittedSignatureRef.current = signature;
-      setFallbackMailto("");
       setFormData(INITIAL_FORM);
       setStatus({
         type: "success",
@@ -147,12 +141,10 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
           "Thank you! Your message has been sent successfully. Expect a reply soon.",
       });
     } catch {
-      const mailtoUrl = buildMailtoUrl(sanitized);
-      setFallbackMailto(mailtoUrl);
       setStatus({
         type: "error",
         message:
-          "Unable to send via EmailJS right now. Please try again or use your email client below.",
+          "Unable to send your message right now. Please try again later or reach out using the contact method displayed on this page.",
       });
     } finally {
       submittingRef.current = false;
@@ -200,7 +192,7 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
               <span>
                 {emailJsConfig.isConfigured
                   ? "Messages are delivered directly via the contact form."
-                  : "Submit the form to prepare your inquiry in your mail client."}
+                  : "Use the inquiry form or available contact channels to connect."}
               </span>
             </div>
           )}
@@ -346,11 +338,6 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
               )}
               <div className="form-status-content">
                 <p>{status.message}</p>
-                {fallbackMailto && (
-                  <a href={fallbackMailto} className="fallback-mailto-link">
-                    Open Email Client <ExternalLink size={14} />
-                  </a>
-                )}
               </div>
             </div>
           )}
