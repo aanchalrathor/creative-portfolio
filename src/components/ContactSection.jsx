@@ -4,8 +4,6 @@ import {
   Mail,
   Send,
   Loader2,
-  CheckCircle2,
-  AlertCircle,
   Code2,
   Users,
   ExternalLink,
@@ -34,7 +32,6 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [status, setStatus] = useState(null);
 
   const submittingRef = useRef(false);
   const lastSubmittedSignatureRef = useRef("");
@@ -55,7 +52,6 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
         delete next.subject;
         return next;
       });
-      setStatus(null);
       lastSubmittedSignatureRef.current = "";
 
       window.setTimeout(() => {
@@ -79,10 +75,6 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
         return next;
       });
     }
-
-    if (status) {
-      setStatus(null);
-    }
   };
 
   const handleSubmit = async (event) => {
@@ -97,57 +89,25 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
 
     if (!isValid) {
       setErrors(validationErrors);
-      setStatus({
-        type: "error",
-        message: "Please review the highlighted fields before sending.",
-      });
       return;
     }
 
     const signature = JSON.stringify(sanitized);
     if (lastSubmittedSignatureRef.current === signature) {
-      setStatus({
-        type: "info",
-        message:
-          "This inquiry was already submitted. Update your message if you would like to send another note.",
-      });
       return;
     }
 
     submittingRef.current = true;
     setIsSubmitting(true);
     setErrors({});
-    setStatus(null);
 
     try {
-      const result = await sendContactMessage(sanitized);
-
-      if (result.mode === "unavailable") {
-        lastSubmittedSignatureRef.current = signature;
-        setFormData(INITIAL_FORM);
-        setErrors({});
-        setStatus({
-          type: "info",
-          message:
-            "Direct messaging is currently unavailable. Please use the contact method shown on this page.",
-        });
-        return;
-      }
-
+      await sendContactMessage(sanitized);
       lastSubmittedSignatureRef.current = signature;
       setFormData(INITIAL_FORM);
       setErrors({});
-      setStatus({
-        type: "success",
-        message:
-          "Thank you! Your message has been sent successfully. Expect a reply soon.",
-      });
     } catch {
-      setStatus({
-        type: "error",
-        message:
-          "Unable to send your message right now. Please try again later or reach out using the contact method displayed on this page.",
-      });
+      // Do not display a status banner after submission
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
@@ -327,22 +287,6 @@ const ContactSection = forwardRef(function ContactSection({ reveal }, ref) {
               </>
             )}
           </button>
-
-          {status && (
-            <div
-              className={`form-status form-status--${status.type}`}
-              role={status.type === "error" ? "alert" : "status"}
-            >
-              {status.type === "success" ? (
-                <CheckCircle2 size={18} />
-              ) : (
-                <AlertCircle size={18} />
-              )}
-              <div className="form-status-content">
-                <p>{status.message}</p>
-              </div>
-            </div>
-          )}
         </motion.form>
       </div>
     </section>
